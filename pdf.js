@@ -1,5 +1,7 @@
-import {COLORS,ICONS,COUNT,validateDeck} from './deck.mjs';
-const W=63,H=88,X=10.5,Y=16.5;
+import {COLORS,ICONS,validateDeck} from './deck.mjs';
+const W=63,H=88;
+export const PAPER={carta:{label:'Carta',size:[215.9,279.4],cols:3,rows:2},a4:{label:'A4',size:[210,297],cols:3,rows:3},oficio:{label:'Oficio (216 × 330 mm)',size:[215.9,330.2],cols:3,rows:3}};
+export function printSpec(count,format='a4'){const p=PAPER[format];if(!p)throw Error('Tamaño de papel no admitido.');const perSheet=p.cols*p.rows;return {...p,perSheet,sheets:Math.ceil(count/perSheet),pages:Math.ceil(count/perSheet)*2}};
 const rgb=hex=>hex.slice(1).match(/.{2}/g).map(x=>parseInt(x,16));
 // Text uses PDF's built-in Latin fonts; normalize common typographic punctuation.
 function latin(s){return String(s).replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2013\u2014]/g,'-').replace(/\u2026/g,'...').replace(/[^\x20-\xff]/g,'?')}
@@ -37,7 +39,7 @@ function front(doc,deck,c,index,x,y){
  stroke(doc,'#C8BBA8');doc.setLineWidth(.2);doc.line(x+9,y+55,x+54,y+55);
  font(doc,'helvetica','bold',6.5,ink);doc.text('TIRA DEL HILO',x+W/2,y+60,{align:'center'});
  centerText(doc,c.followUp,x+W/2,y+69.2,51,14,9.5,'times','normal','#263342');
- font(doc,'helvetica','bold',6.3,ink);doc.text(String(index+1).padStart(2,'0')+' / '+COUNT,x+W/2,y+82,{align:'center'});
+ font(doc,'helvetica','bold',6.3,ink);doc.text(String(index+1).padStart(2,'0')+' / '+deck.cards.length,x+W/2,y+82,{align:'center'});
 }
 function back(doc,deck,x,y){
  const c=COLORS[deck.color].hex;
@@ -48,28 +50,30 @@ function back(doc,deck,x,y){
  stroke(doc,'#FFF3DD');doc.setLineWidth(.18);doc.line(x+18,y+57,x+45,y+57);
  centerText(doc,'Edición '+deck.edition,x+W/2,y+68.5,49,17,12,'times','italic','#FFF3DD');
 }
-function crop(doc){
+function crop(doc,{x:X,y:Y,cols,rows}){
  stroke(doc,'#575757');doc.setLineWidth(.16);
- for(let i=0;i<=3;i++){let x=X+i*W;doc.line(x,Y-5,x,Y-1);doc.line(x,Y+3*H+1,x,Y+3*H+5)}
- for(let i=0;i<=3;i++){let y=Y+i*H;doc.line(X-5,y,X-1,y);doc.line(X+3*W+1,y,X+3*W+5,y)}
+ for(let i=0;i<=cols;i++){let x=X+i*W;doc.line(x,Y-5,x,Y-1);doc.line(x,Y+rows*H+1,x,Y+rows*H+5)}
+ for(let i=0;i<=rows;i++){let y=Y+i*H;doc.line(X-5,y,X-1,y);doc.line(X+cols*W+1,y,X+cols*W+5,y)}
 }
-export function buildPDF(raw,jsPDF){
- const deck=validateDeck(raw);
- const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true,putOnlyUsedFonts:true});
- doc.setProperties({title:'Rompehielo - Edición '+latin(deck.edition),subject:'54 cartas para imprimir a doble cara en A4',creator:'Rompehielo'});
- for(let sheet=0;sheet<6;sheet++){
-  if(sheet>0)doc.addPage('a4','portrait');
-  for(let i=0;i<9;i++){const n=sheet*9+i;front(doc,deck,deck.cards[n],n,X+(i%3)*W,Y+Math.floor(i/3)*H)}
-  crop(doc);doc.addPage('a4','portrait');
-  // Mirror columns for long-edge duplex. All reverses are deliberately identical.
-  for(let i=0;i<9;i++)back(doc,deck,X+(2-i%3)*W,Y+Math.floor(i/3)*H);
-  crop(doc);
+export function buildPDF(raw,jsPDF,format='a4'){
+ const deck=validateDeck(raw), layout=printSpec(deck.cards.length,format);
+ const {size,cols,rows,perSheet,sheets}=layout;
+ const X=(size[0]-cols*W)/2,Y=(size[1]-rows*H)/2;
+ const doc=new jsPDF({orientation:'portrait',unit:'mm',format:size,compress:true,putOnlyUsedFonts:true});
+ doc.setProperties({title:'Rompehielo - Edición '+latin(deck.edition),subject:deck.cards.length+' cartas para imprimir a doble cara en '+layout.label,creator:'Rompehielo'});
+ for(let sheet=0;sheet<sheets;sheet++){
+  if(sheet>0)doc.addPage(size,'portrait');
+  for(let i=0;i<perSheet;i++){const n=sheet*perSheet+i;if(n<deck.cards.length)front(doc,deck,deck.cards[n],n,X+(i%cols)*W,Y+Math.floor(i/cols)*H)}
+  crop(doc,{x:X,y:Y,cols,rows});doc.addPage(size,'portrait');
+  // Flip on the long edge; columns are mirrored so fronts and backs align.
+  for(let i=0;i<perSheet;i++){const n=sheet*perSheet+i;if(n<deck.cards.length)back(doc,deck,X+(cols-1-i%cols)*W,Y+Math.floor(i/cols)*H)}
+  crop(doc,{x:X,y:Y,cols,rows});
  }
  return doc;
 }
-export function downloadPDF(deck){
+export function downloadPDF(deck,format='a4'){
  if(!window.jspdf?.jsPDF)throw Error('No pudimos cargar el generador PDF. Recarga e intenta otra vez.');
- const doc=buildPDF(deck,window.jspdf.jsPDF);
+ const doc=buildPDF(deck,window.jspdf.jsPDF,format);
  const name=deck.edition.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'personalizada';
- doc.save('rompehielo-edicion-'+name+'.pdf');
+ doc.save('rompehielo-edicion-'+name+'-'+format+'.pdf');
 }
