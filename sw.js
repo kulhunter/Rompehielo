@@ -1,5 +1,5 @@
-const CACHE='rompehielo-commercial-v3-dantagle';
-const STATIC=['./index.html','./shop.css','./shop.js','./deck.mjs','./extra.mjs','./data/demo.json','./config.js','./pdf.js','./vendor/jspdf.umd.min.js','./juego-gratis.html','./styles.css','./app.js','./data/questions.json','./icons/icon.svg','./manifest.json'];
+const CACHE='rompehielo-commercial-v4-dantagle';
+const STATIC=['./index.html','./shop.css','./shop.js','./deck.mjs','./avatar.mjs','./back-art.mjs','./editor.mjs','./extra.mjs','./data/demo.json','./config.js','./pdf.js','./vendor/jspdf.umd.min.js','./juego-gratis.html','./styles.css','./app.js','./data/questions.json','./icons/icon.svg','./manifest.json'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(STATIC)));self.skipWaiting()});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('rompehielo')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',event=>{

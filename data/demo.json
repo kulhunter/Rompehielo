@@ -333,5 +333,50 @@
       "level": "profundo",
       "category": "reflexión"
     }
-  ]
+  ],
+  "backDesign": {
+    "version": 1,
+    "mode": "avatars",
+    "layout": "portrait",
+    "pattern": "hearts",
+    "border": "double",
+    "avatars": [
+      {
+        "face": "round",
+        "hair": "side",
+        "eyes": "round",
+        "mouth": "smile",
+        "nose": "small",
+        "facialHair": "stubble",
+        "extras": "none",
+        "glasses": "none",
+        "clothing": "hoodie",
+        "headwear": "none",
+        "gesture": "coffee",
+        "skin": "Durazno",
+        "hairColor": "Castaño",
+        "eyeColor": "Café",
+        "clothingColor": "Azul",
+        "accessoryColor": "Dorado"
+      },
+      {
+        "face": "round",
+        "hair": "waves",
+        "eyes": "round",
+        "mouth": "smile",
+        "nose": "small",
+        "facialHair": "none",
+        "extras": "none",
+        "glasses": "none",
+        "clothing": "jacket",
+        "headwear": "none",
+        "gesture": "flower",
+        "skin": "Trigueña",
+        "hairColor": "Negro",
+        "eyeColor": "Café",
+        "clothingColor": "Crema",
+        "accessoryColor": "Dorado"
+      }
+    ]
+  }
 }

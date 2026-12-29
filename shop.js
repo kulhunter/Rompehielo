@@ -1,56 +1,86 @@
 import {PRICE,COUNT,MAX_COUNT,EXTENSION_PRICE,PRINT_PRICE,priceFor,EDITIONS,CONTEXTS,COLORS,ICONS,clean,iconSVG,generateDeck,extendDeck,validateDeck} from './deck.mjs';
 import {downloadPDF,printSpec} from './pdf.js';
+import {backSVG} from './back-art.mjs';
+import {createEditor,namesFrom} from './editor.mjs';
 import {API_BASE,ALLOW_SANDBOX,CANONICAL,PRODUCT} from './config.js';
 const $=id=>document.getElementById(id);
 const text=(tag,cls,value)=>{const el=document.createElement(tag);el.className=cls;el.textContent=value;return el};
 const demoCard={question:'¿Qué recuerdo de nosotros te gustaría revivir?',followUp:'¿Qué hizo que ese momento fuera especial?',category:'conexión',level:'medio'};
 const heroDeck={edition:'Dan y Jacque',icon:'heart',color:'coral'};
+let wizardStep=0,editor=null,titleEdited=false;
+const STEPS=['Las personas','Su historia','El estilo','El diseño','La revelación'];
 let design={edition:'pareja',icon:'heart',color:'coral'},deck=null, extendedDeck=null, game=null, current=0, faceDown=true,paymentReady=false,printReady=false,pollTimer,gameDemo=false,routeVersion=0;
 const API=API_BASE.replace(/\/$/,'');
 const tokenValid=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 const canonicalHere=location.origin===new URL(CANONICAL).origin&&location.pathname===new URL(CANONICAL).pathname;
 let receipt=null;
 function styleCard(el,deck){const color=COLORS[deck.color]||COLORS.coral;el.style.setProperty('--card-color',color.hex);el.style.setProperty('--card-ink',color.ink)}
-function back(el,deck){styleCard(el,deck);el.classList.add('back-card');el.classList.remove('front-card');el.replaceChildren();
+function back(el,deck){styleCard(el,deck);el.classList.add('back-card');el.classList.remove('front-card');el.replaceChildren();el.classList.toggle('custom-back',!!deck.backDesign);
+ if(deck.backDesign){el.innerHTML=backSVG(deck);el.setAttribute('aria-label',(el.id==='gameCard'?'Voltear carta. ':'')+'Retiro de la edición '+deck.edition);return}el.setAttribute('aria-label',(el.id==='gameCard'?'Voltear carta. ':'')+'Retiro de la edición '+deck.edition);
  const symbol=document.createElement('span');symbol.className='card-symbol';symbol.innerHTML=iconSVG(deck.icon);
  const title=text('div','back-title','ROMPE');title.append(document.createElement('br'),document.createTextNode('HIELO'));
  el.append(symbol,title,text('div','back-edition','Edición '+deck.edition));
 }
-function front(el,deck,card,index=0){styleCard(el,deck);el.classList.add('front-card');el.classList.remove('back-card');el.replaceChildren();
+function front(el,deck,card,index=0){styleCard(el,deck);el.classList.add('front-card');el.classList.remove('back-card','custom-back');if(el.id==='gameCard')el.setAttribute('aria-label','Voltear carta');else el.removeAttribute('aria-label');el.replaceChildren();
  const meta=document.createElement('div');meta.className='front-meta';meta.append(text('span','',card.category),text('span','',card.level));
  const q=text('div','front-question'+(card.question.length>190?' very-long':card.question.length>105?' long':''),card.question);
  const follow=text('div','follow'+(card.followUp.length>110?' long':''),'');follow.append(text('small','','TIRA DEL HILO'),document.createTextNode(card.followUp));
  const foot=text('div','front-index',String(index+1).padStart(2,'0')+' / '+(deck.cards?.length||COUNT));const lower=document.createElement('div');lower.append(follow,foot);
  el.append(meta,q,lower);
 }
-function stateDesign(){return {edition:clean($('title').value,48)||EDITIONS[design.edition].label,icon:design.icon,color:design.color}}
-function refreshPreview(){const p=stateDesign();back($('previewBack'),p);front($('previewFront'),p,demoCard)}
 function invalidate(){deck=null;extendedDeck=null;$('checkoutPanel').hidden=true}
+function wizardMessage(message=''){const el=$('wizardError');el.hidden=!message;el.textContent=message}
+function titleSuggestion(){const names=namesFrom($('names').value);let value=names.length===2?names.join(' y '):names.length===1?names[0]:names.join(', ');if(!titleEdited)$('title').value=value&&value.length<=48?value:EDITIONS[design.edition].label}
+function syncNames(){const names=namesFrom($('names').value);$('nameChips').replaceChildren(...names.map(n=>text('span','',n)));titleSuggestion();editor?.syncNames(names)}
+function showStep(i,{scroll=true}={}){
+ wizardStep=Math.max(0,Math.min(4,i));$('wizardShell').hidden=false;wizardMessage();
+ document.querySelectorAll('.wizard-step').forEach(n=>n.hidden=Number(n.dataset.step)!==wizardStep);
+ $('stepNumber').textContent='Paso '+(wizardStep+1)+' de 5';$('stepLabel').textContent=STEPS[wizardStep];$('stepProgress').style.width=((wizardStep+1)*20)+'%';
+ document.querySelector('.progress-track').setAttribute('aria-valuenow',String(wizardStep+1));
+ document.querySelectorAll('.wizard-steps li').forEach((n,j)=>{n.classList.toggle('done',j<wizardStep);if(j===wizardStep)n.setAttribute('aria-current','step');else n.removeAttribute('aria-current')});
+ $('stepBack').hidden=wizardStep===0;$('stepNext').hidden=wizardStep===4;$('generate').hidden=wizardStep!==4;
+ if(wizardStep===3){editor.syncNames(namesFrom($('names').value));editor.refreshControls()}
+ if(wizardStep===4){$('revealTitle').textContent='Edición '+clean($('title').value,48);$('revealSummary').textContent=namesFrom($('names').value).join(' · ')+' · '+editor.description()}
+ if(scroll){$('wizardShell').scrollIntoView({behavior:'smooth',block:'start'});const legend=document.querySelector('.wizard-step:not([hidden]) legend');legend.tabIndex=-1;legend.focus({preventScroll:true})}
+}
+function validateStep(i){
+ const names=namesFrom($('names').value);
+ if(i===0){if(!names.length)throw Error('Escribe al menos un nombre.');if($('names').value.split(/[,;]+/).filter(x=>x.trim()).length>12)throw Error('Puedes crear hasta 12 participantes.');syncNames()}
+ if(i===1&& !['memory','future','hobby','place','inside','occasion'].some(k=>$(k).value.trim()))throw Error('Cuéntanos al menos un recuerdo, sueño o detalle para crear preguntas de verdad personalizadas.');
+ if(i===2&&!$('title').value.trim())throw Error('Escribe el nombre de tu edición.');
+ if(i===3){if(editor.isPhotoBusy())throw Error('Espera un momento mientras preparamos la foto.');editor.appearance(names,true)}
+}
+function nextStep(){try{validateStep(wizardStep);showStep(wizardStep+1)}catch(e){wizardMessage(e.message)}}
 function choose(parent,key){for(const b of parent.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.key===key))}
 function button(parent,key,cls,label,html,cb){const b=document.createElement('button');b.type='button';b.className=cls;b.dataset.key=key;b.title=label;b.setAttribute('aria-label',label);b.setAttribute('aria-pressed','false');b.innerHTML=html;b.addEventListener('click',cb);parent.append(b);return b}
-function chooseEdition(key){design.edition=key;const v=EDITIONS[key];design.icon=v.icon;design.color=v.color;$('context').value=v.context;$('title').value=v.label;choose($('editionOptions'),key);choose($('iconOptions'),v.icon);choose($('colorOptions'),v.color);invalidate();refreshPreview()}
+function chooseEdition(key){design.edition=key;const v=EDITIONS[key];design.icon=v.icon;design.color=v.color;$('context').value=v.context;titleSuggestion();choose($('editionOptions'),key);choose($('iconOptions'),v.icon);choose($('colorOptions'),v.color);invalidate()}
 function setup(){
  for(const [k,v] of Object.entries(CONTEXTS)){const o=new Option(v,k);$('context').add(o)}
  for(const [k,v] of Object.entries(EDITIONS))button($('editionOptions'),k,'choice',v.label,iconSVG(v.icon)+'<span>'+v.label+'</span>',()=>chooseEdition(k));
- for(const [k,v] of Object.entries(ICONS))button($('iconOptions'),k,'icon-choice',v.label,iconSVG(k),()=>{design.icon=k;choose($('iconOptions'),k);invalidate();refreshPreview()});
- for(const [k,v] of Object.entries(COLORS)){const b=button($('colorOptions'),k,'color-choice',v.label,'<span></span>',()=>{design.color=k;choose($('colorOptions'),k);invalidate();refreshPreview()});b.style.setProperty('--swatch',v.hex)}
- chooseEdition('pareja');
- $('builderForm').addEventListener('input',()=>{invalidate();refreshPreview()});
+ for(const [k,v] of Object.entries(ICONS))button($('iconOptions'),k,'icon-choice',v.label,iconSVG(k),()=>{design.icon=k;choose($('iconOptions'),k);invalidate()});
+ for(const [k,v] of Object.entries(COLORS)){const b=button($('colorOptions'),k,'color-choice',v.label,'<span></span>',()=>{design.color=k;choose($('colorOptions'),k);invalidate()});b.style.setProperty('--swatch',v.hex)}
+ editor=createEditor(()=>{invalidate();wizardMessage()});
+ chooseEdition('pareja');syncNames();showStep(0,{scroll:false});
+ $('names').addEventListener('input',syncNames);$('title').addEventListener('input',()=>{titleEdited=true});
+ $('builderForm').addEventListener('input',()=>{invalidate();wizardMessage()});
+ $('stepNext').addEventListener('click',nextStep);$('stepBack').addEventListener('click',()=>showStep(wizardStep-1));
+ $('editDesign').addEventListener('click',()=>{invalidate();showStep(3)});
  $('builderForm').addEventListener('submit',async e=>{
-  e.preventDefault();const btn=$('generate');btn.disabled=true;btn.textContent='Preparando tu mazo…';
-  try{const r=await fetch('data/questions.json');if(!r.ok)throw Error('No se pudo cargar el banco de preguntas.');const bank=await r.json();
-   const inputs={...design,context:$('context').value,names:$('names').value,tone:$('tone').value,title:$('title').value,memory:$('memory').value,future:$('future').value,hobby:$('hobby').value,place:$('place').value,inside:$('inside').value,occasion:$('occasion').value};
+  e.preventDefault();if(wizardStep!==4){nextStep();return}const btn=$('generate');btn.disabled=true;btn.textContent='Creando tu mazo…';wizardMessage();
+  try{for(let i=0;i<4;i++)validateStep(i);const r=await fetch('data/questions.json');if(!r.ok)throw Error('No se pudo cargar el banco de preguntas.');const bank=await r.json();
+   const inputs={...design,context:$('context').value,names:$('names').value,tone:$('tone').value,title:$('title').value,memory:$('memory').value,future:$('future').value,hobby:$('hobby').value,place:$('place').value,inside:$('inside').value,occasion:$('occasion').value,backDesign:editor.appearance(namesFrom($('names').value),true)};
    if(!inputs.names.split(/[,;]+/).some(n=>n.trim())||![inputs.memory,inputs.future,inputs.hobby,inputs.place,inputs.inside,inputs.occasion].some(x=>x.trim()))throw Error("Ingresa los nombres y al menos un recuerdo, sueño o detalle para personalizar tus preguntas.");
    deck=generateDeck(bank,inputs);extendedDeck=extendDeck(bank,inputs,deck);
    $('extension').checked=false;$('physical').checked=false;receipt=null;
    $('deckSummary').textContent='Edición '+deck.edition+' · '+CONTEXTS[deck.context]+' · preguntas únicas inspiradas en tus respuestas.';
    $('sampleCards').replaceChildren();
+   back($('previewBack'),deck);front($('previewFront'),deck,deck.cards[0],0);
    const first=deck.cards.findIndex(c=>c.question.includes(deck.names[0]));
    [...new Set([first>=0?first:0,Math.floor(COUNT/2),COUNT-1])].forEach(n=>{const card=document.createElement('article');front(card,deck,deck.cards[n],n);$('sampleCards').append(card)});
    renderCart();
-   $('checkoutPanel').hidden=false;$('checkoutPanel').scrollIntoView({behavior:'smooth',block:'start'});refreshAvailability();
-  }catch(err){alert(err.message||'No pudimos generar el mazo. Intenta nuevamente.')}
-  finally{btn.disabled=false;btn.textContent='Generar mis 54 cartas →'}
+   $('wizardShell').hidden=true;$('checkoutPanel').hidden=false;$('checkoutPanel').scrollIntoView({behavior:'smooth',block:'start'});refreshAvailability();
+  }catch(err){wizardMessage(err.message||'No pudimos generar el mazo. Intenta nuevamente.')}
+  finally{btn.disabled=false;btn.textContent='Revelar mi mazo ✦'}
  });
  $('checkoutForm').addEventListener('submit',checkout);
  $('extension').addEventListener('change',renderCart);$('physical').addEventListener('change',renderCart);
@@ -94,7 +124,7 @@ async function refreshAvailability(){
  $('paymentStatus').textContent='Comprobando conexión segura con Flow…';
  try{
   const r=await api('/config?product='+PRODUCT,undefined,AbortSignal.timeout(6000));
-  paymentReady=r.enabled===true&&r.amount===PRICE&&r.currency==='CLP'&&r.options?.extension?.amount===EXTENSION_PRICE&&r.options?.extension?.cards===COUNT&&r.options?.physical?.amount===PRINT_PRICE&&(r.mode==='production'||(ALLOW_SANDBOX&&r.mode==='sandbox'));
+  paymentReady=r.enabled===true&&r.amount===PRICE&&r.currency==='CLP'&&r.options?.extension?.amount===EXTENSION_PRICE&&r.options?.extension?.cards===COUNT&&r.options?.physical?.amount===PRINT_PRICE&&r.options?.designVersion===1&&(r.mode==='production'||(ALLOW_SANDBOX&&r.mode==='sandbox'));
   printReady=paymentReady&&r.options.physical.enabled===true;
   if(!paymentReady)throw Error('offline');
   $('paymentStatus').textContent=r.mode==='sandbox'?'MODO DE PRUEBA · No se realiza un cobro real.':'Pago seguro a través de Flow. La entrega se activa solo cuando se confirma el pago.';
@@ -177,6 +207,7 @@ async function loadGame(id,version){
 }
 document.querySelectorAll('[data-brand-icon]').forEach(el=>el.innerHTML=iconSVG('ice'));
 back(document.querySelector('[data-hero-back]'),heroDeck);front(document.querySelector('[data-hero-front]'),heroDeck,demoCard);
+fetch('data/demo.json').then(r=>r.ok?r.json():null).then(d=>{if(!d)return;const demo=validateDeck(d);back(document.querySelector('[data-hero-back]'),demo);front(document.querySelector('[data-hero-front]'),demo,demo.cards[0],0)}).catch(()=>{});
 setup();
 function route(){
  const hash=location.hash,version=++routeVersion;

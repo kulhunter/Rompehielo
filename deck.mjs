@@ -1,5 +1,6 @@
 import {EXTRA} from './extra.mjs';
-export const PRICE=9990, COUNT=54, EXTENSION_PRICE=5000, PRINT_PRICE=34990;
+import {validateAppearance} from './avatar.mjs';
+export const PRICE=9990, COUNT=54, EXTENSION_PRICE=5000, PRINT_PRICE=20000;
 export const MAX_COUNT=COUNT*2;
 export const priceFor=(count,physical=false)=>{if(![COUNT,MAX_COUNT].includes(count))throw Error('Cantidad de cartas inválida.');return PRICE+(count===MAX_COUNT?EXTENSION_PRICE:0)+(physical?PRINT_PRICE:0)};
 export const EDITIONS={
@@ -21,7 +22,13 @@ export const COLORS={
  violet:{label:'Lavanda',hex:'#67519B',ink:'#493777'},
  rose:{label:'Frambuesa',hex:'#9C315D',ink:'#76274C'},
  blue:{label:'Azul hielo',hex:'#244D70',ink:'#244D70'},
- black:{label:'Medianoche',hex:'#222638',ink:'#222638'}
+ black:{label:'Medianoche',hex:'#222638',ink:'#222638'},
+ teal:{label:'Petróleo',hex:'#236773',ink:'#20515B'},
+ plum:{label:'Ciruela',hex:'#67415C',ink:'#513448'},
+ ochre:{label:'Ocre',hex:'#926124',ink:'#6C471A'},
+ olive:{label:'Oliva',hex:'#596238',ink:'#414A29'},
+ slate:{label:'Pizarra',hex:'#475B6D',ink:'#364756'},
+ berry:{label:'Vino',hex:'#783A42',ink:'#602C34'}
 };
 // Geometry shared by the browser card and the PDF. Coordinates use a 24 × 24 viewbox.
 export const ICONS={
@@ -34,6 +41,39 @@ export const ICONS={
  mountain:{label:'Montaña',paths:[[[1,21],[9,7],[13,14],[17,3],[23,21],[1,21]],[[14.5,10],[17,12],[19.5,10]]]},
  link:{label:'Infinito',paths:[[[12,12],[7,7],[3,8],[1,12],[3,16],[7,17],[12,12],[17,7],[21,8],[23,12],[21,16],[17,17],[12,12]]]},
  flower:{label:'Flor',circles:[[12,12,3],[12,5,4],[19,12,4],[12,19,4],[5,12,4]],paths:[]},
+ coffee:{label:'Café',paths:[[[3,8],[17,8],[17,14],[15,18],[5,18],[3,14],[3,8]],[[17,9],[21,9],[22,12],[20,15],[17,15]],[[3,21],[19,21]],[[7,5],[8,2]],[[12,5],[13,2]]]},
+ music:{label:'Música',paths:[[[8,19],[8,4],[20,2],[20,16]],[[8,8],[20,6]]],circles:[[5,19,3],[17,16,3]]},
+ paw:{label:'Mascotas',paths:[[[5,17],[7,12],[12,10],[17,12],[19,17],[17,21],[12,19],[7,21],[5,17]]],circles:[[4,8,2.5],[9,5,2.5],[15,5,2.5],[20,8,2.5]]},
+ camera:{label:'Cámara',paths:[[[2,7],[7,7],[9,4],[15,4],[17,7],[22,7],[22,20],[2,20],[2,7]]],circles:[[12,13,4]]},
+ plane:{label:'Viaje',paths:[[[2,10],[10,9],[12,2],[14,2],[14,9],[22,10],[22,13],[14,12],[14,19],[17,21],[17,23],[12,21],[7,23],[7,21],[10,19],[10,12],[2,13],[2,10]]]},
+ book:{label:'Libro',paths:[[[12,5],[8,3],[2,3],[2,19],[8,19],[12,21],[16,19],[22,19],[22,3],[16,3],[12,5],[12,21]]]},
+ tree:{label:'Árbol',paths:[[[12,2],[5,9],[8,9],[2,16],[9,16],[9,22],[15,22],[15,16],[22,16],[16,9],[19,9],[12,2]]]},
+ leaf:{label:'Naturaleza',paths:[[[3,21],[8,15],[17,6]],[[4,15],[5,8],[11,4],[22,2],[20,13],[16,19],[8,19],[4,15]]]},
+ flame:{label:'Llama',paths:[[[12,2],[17,9],[21,13],[21,17],[18,21],[12,23],[6,21],[3,17],[4,12],[8,10],[8,5],[12,2]],[[12,13],[16,18],[12,21],[9,18],[12,13]]]},
+ lightning:{label:'Rayo',paths:[[[13,1],[3,14],[10,14],[9,23],[21,10],[14,10],[13,1]]]},
+ diamond:{label:'Diamante',paths:[[[2,8],[7,2],[17,2],[22,8],[12,23],[2,8],[22,8]],[[7,2],[12,23],[17,2]]]},
+ crown:{label:'Corona',paths:[[[2,6],[7,11],[12,3],[17,11],[22,6],[19,20],[5,20],[2,6]],[[5,17],[19,17]]]},
+ bow:{label:'Lazo',paths:[[[12,12],[3,4],[3,20],[12,12],[21,4],[21,20],[12,12]],[[12,12],[8,23]],[[12,12],[16,23]]]},
+ gift:{label:'Regalo',paths:[[[3,9],[21,9],[21,22],[3,22],[3,9]],[[2,6],[22,6],[22,10],[2,10],[2,6]],[[12,6],[12,22]],[[12,6],[6,2],[3,3],[5,6]],[[12,6],[18,2],[21,3],[19,6]]]},
+ globe:{label:'Mundo',circles:[[12,12,10]],paths:[[[2,12],[22,12]],[[12,2],[8,6],[7,12],[8,18],[12,22],[16,18],[17,12],[16,6],[12,2]]]},
+ chat:{label:'Conversación',paths:[[[3,3],[21,3],[21,17],[12,17],[6,22],[6,17],[3,17],[3,3]],[[7,8],[17,8]],[[7,12],[15,12]]]},
+ smile:{label:'Sonrisa',circles:[[12,12,10],[8,9,1],[16,9,1]],paths:[[[7,14],[9,17],[12,18],[15,17],[17,14]]]},
+ puzzle:{label:'Puzle',paths:[[[3,3],[9,3],[9,7],[12,8],[15,7],[15,3],[21,3],[21,9],[17,9],[16,12],[17,15],[21,15],[21,21],[15,21],[15,17],[12,16],[9,17],[9,21],[3,21],[3,15],[7,15],[8,12],[7,9],[3,9],[3,3]]]},
+ anchor:{label:'Ancla',circles:[[12,4,3]],paths:[[[12,7],[12,22]],[[6,12],[18,12]],[[2,15],[2,19],[7,22],[12,22],[17,22],[22,19],[22,15]],[[2,15],[6,17]],[[22,15],[18,17]]]},
+ planet:{label:'Planeta',circles:[[12,12,7]],paths:[[[3,17],[1,16],[2,13],[7,8],[17,4],[22,5],[23,7],[22,10],[17,14],[8,19],[3,19],[3,17]]]},
+ butterfly:{label:'Mariposa',paths:[[[12,12],[8,4],[3,3],[2,9],[7,13],[2,17],[5,22],[10,18],[12,12],[14,18],[19,22],[22,17],[17,13],[22,9],[21,3],[16,4],[12,12]],[[12,8],[9,3]],[[12,8],[15,3]]]},
+ ribbon:{label:'Lazo de apoyo',paths:[[[12,3],[17,5],[18,10],[6,22],[3,19],[13,8],[12,6],[10,8],[21,19],[18,22],[6,10],[7,5],[12,3]]]},
+ compass:{label:'Brújula',circles:[[12,12,10]],paths:[[[16,7],[14,14],[7,17],[10,10],[16,7]]]},
+ ball:{label:'Deporte',circles:[[12,12,10]],paths:[[[2,12],[22,12]],[[12,2],[12,22]],[[5,5],[9,10],[9,14],[5,19]],[[19,5],[15,10],[15,14],[19,19]]]},
+ guitar:{label:'Guitarra',paths:[[[5,21],[2,17],[3,13],[7,11],[10,13],[12,11],[11,7],[15,3],[19,3],[21,6],[10,17],[10,20],[5,21]]],circles:[[7,16,2]]},
+ stars:{label:'Constelación',paths:[[[5,2],[6,6],[10,7],[6,8],[5,12],[4,8],[0,7],[4,6],[5,2]],[[17,9],[19,14],[24,16],[19,17],[17,23],[15,17],[10,16],[15,14],[17,9]]]},
+ cat:{label:'Gato',paths:[[[3,13],[3,3],[10,8],[14,8],[21,3],[21,13],[19,19],[12,22],[5,19],[3,13]],[[10,16],[12,18],[14,16]],[[1,15],[6,16]],[[18,16],[23,15]]],circles:[[8,13,1],[16,13,1]]},
+ dog:{label:'Perro',paths:[[[5,5],[1,8],[2,17],[5,18],[7,7],[12,5],[17,7],[19,18],[22,17],[23,8],[19,5],[17,7],[19,17],[17,21],[7,21],[5,17],[7,7]],[[9,17],[12,19],[15,17]]],circles:[[8,13,1],[16,13,1],[12,16,1.3]]},
+ glasses:{label:'Lentes',circles:[[6,12,5],[18,12,5]],paths:[[[11,11],[13,11]],[[1,11],[0,7]],[[23,11],[24,7]]]},
+ handshake:{label:'Amistad',paths:[[[1,8],[6,4],[10,8],[7,11],[10,14],[14,10],[22,17],[17,22],[6,16],[1,8]],[[10,8],[14,5],[23,10],[22,17]],[[11,14],[17,20]],[[8,16],[14,22]]]},
+ ring:{label:'Anillo',circles:[[12,15,7]],paths:[[[8,8],[7,4],[10,1],[14,1],[17,4],[16,8],[8,8]],[[7,4],[17,4]]]},
+ heart2:{label:'Dos corazones',paths:[[[9,16],[1,9],[1,5],[5,3],[9,7],[13,3],[17,5],[17,9],[9,16]],[[15,22],[8,16],[8,12],[12,10],[15,13],[18,10],[23,12],[23,16],[15,22]]]},
+
 }
 export function clean(s,max=100){return String(s??'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,max)}
 export function iconSVG(key){
@@ -86,7 +126,7 @@ export function generateDeck(bank,input){
  const context=Object.hasOwn(CONTEXTS,input.context)?input.context:edition.context;
  const names=clean(input.names,96).split(/[,;]+/).map(s=>clean(s,30)).filter(Boolean).slice(0,12);
  const cards=selectCards(candidatesFor(bank,context),personalized(input,names),input.tone);
- return validateDeck({version:1,edition:clean(input.title,48)||edition.label,context,icon:Object.hasOwn(ICONS,input.icon)?input.icon:edition.icon,color:Object.hasOwn(COLORS,input.color)?input.color:edition.color,names,cards});
+ return validateDeck({version:1,backDesign:input.backDesign,edition:clean(input.title,48)||edition.label,context,icon:Object.hasOwn(ICONS,input.icon)?input.icon:edition.icon,color:Object.hasOwn(COLORS,input.color)?input.color:edition.color,names,cards});
 }
 export function extendDeck(bank,input,base){
  const deck=validateDeck(base);if(deck.cards.length!==COUNT)throw Error('Solo se puede ampliar un mazo base.');
@@ -107,5 +147,7 @@ export function validateDeck(deck){
   return {question,followUp,level:c.level,category:clean(c.category,30)||'conexión'};
  });
  if(new Set(cards.map(c=>c.question.toLocaleLowerCase())).size!==cards.length)throw Error('Hay preguntas repetidas.');
- return {version:1,edition,context:deck.context,icon:deck.icon,color:deck.color,names:Array.isArray(deck.names)?deck.names.slice(0,12).map(n=>clean(n,30)).filter(Boolean):[],cards};
+ const names=Array.isArray(deck.names)?deck.names.slice(0,12).map(n=>clean(n,30)).filter(Boolean):[];
+ const backDesign=validateAppearance(deck.backDesign,names);
+ return {version:1,edition,context:deck.context,icon:deck.icon,color:deck.color,names,cards,...(backDesign?{backDesign}:{})};
 }

@@ -1,4 +1,5 @@
 import {COLORS,ICONS,validateDeck} from './deck.mjs';
+import {printBack} from './back-art.mjs';
 const W=63,H=88;
 export const PAPER={carta:{label:'Carta',size:[215.9,279.4],cols:3,rows:2},a4:{label:'A4',size:[210,297],cols:3,rows:3},oficio:{label:'Oficio (216 × 330 mm)',size:[215.9,330.2],cols:3,rows:3}};
 export function printSpec(count,format='a4'){const p=PAPER[format];if(!p)throw Error('Tamaño de papel no admitido.');const perSheet=p.cols*p.rows;return {...p,perSheet,sheets:Math.ceil(count/perSheet),pages:Math.ceil(count/perSheet)*2}};
@@ -42,6 +43,7 @@ function front(doc,deck,c,index,x,y){
  font(doc,'helvetica','bold',6.3,ink);doc.text(String(index+1).padStart(2,'0')+' / '+deck.cards.length,x+W/2,y+82,{align:'center'});
 }
 function back(doc,deck,x,y){
+ if(deck.backDesign){printBack(doc,deck,x,y);return}
  const c=COLORS[deck.color].hex;
  frame(doc,x,y,c,'#F9F0DF');
  stroke(doc,'#F9F0DF');doc.setLineWidth(.18);doc.roundedRect(x+4.4,y+4.4,W-8.8,H-8.8,2,2,'S');
@@ -60,13 +62,15 @@ export function buildPDF(raw,jsPDF,format='a4'){
  const {size,cols,rows,perSheet,sheets}=layout;
  const X=(size[0]-cols*W)/2,Y=(size[1]-rows*H)/2;
  const doc=new jsPDF({orientation:'portrait',unit:'mm',format:size,compress:true,putOnlyUsedFonts:true});
+ const k=72/25.4;
+ if(deck.backDesign){doc.beginFormObject(0,0,W*k,H*k,new doc.Matrix(1,0,0,1,0,0));printBack(doc,deck,0,0);doc.endFormObject('rompehielo-back');}
  doc.setProperties({title:'Rompehielo - Edición '+latin(deck.edition),subject:deck.cards.length+' cartas para imprimir a doble cara en '+layout.label,creator:'Rompehielo'});
  for(let sheet=0;sheet<sheets;sheet++){
   if(sheet>0)doc.addPage(size,'portrait');
   for(let i=0;i<perSheet;i++){const n=sheet*perSheet+i;if(n<deck.cards.length)front(doc,deck,deck.cards[n],n,X+(i%cols)*W,Y+Math.floor(i/cols)*H)}
   crop(doc,{x:X,y:Y,cols,rows});doc.addPage(size,'portrait');
   // Flip on the long edge; columns are mirrored so fronts and backs align.
-  for(let i=0;i<perSheet;i++){const n=sheet*perSheet+i;if(n<deck.cards.length)back(doc,deck,X+(cols-1-i%cols)*W,Y+Math.floor(i/cols)*H)}
+  for(let i=0;i<perSheet;i++){const n=sheet*perSheet+i;if(n<deck.cards.length){const bx=X+(cols-1-i%cols)*W,by=Y+Math.floor(i/cols)*H;if(deck.backDesign)doc.doFormObject('rompehielo-back',new doc.Matrix(1,0,0,1,bx*k,(size[1]-by-H)*k));else back(doc,deck,bx,by)}}
   crop(doc,{x:X,y:Y,cols,rows});
  }
  return doc;

@@ -16,44 +16,55 @@
  <div class="hero-content"><p class="eyebrow">UN REGALO PARA CONVERSAR</p><h1>Tu historia.<br>Tu propio juego.</h1><p class="hero-desc">54 preguntas que acercan. Crea un juego de cartas inspirado en las personas que más quieres, para jugar online o convertirlo en un mazo físico.</p><div class="offer"><strong>$9.990</strong><span>CLP · un solo pago<br>Juego online + PDF imprimible</span></div><div class="hero-actions"><a class="button primary" href="#crear">Personalizar mi Rompehielo <span>→</span></a><a class="button hero-demo" href="#demo">Jugar gratis</a></div><p class="fine">Entrega digital tras confirmar el pago · Impresión física opcional</p><a id="recoverOrder" href="#pago">Recuperar mi última compra</a></div>
  <div class="hero-art" aria-label="Ejemplo de cartas personalizadas"><div class="art-deck back-card" data-hero-back></div><div class="art-deck front-card" data-hero-front></div><div class="art-caption"><span>✦</span> Un mazo que solo podría ser de ustedes.</div></div>
 </section>
-<section class="benefits" aria-label="Qué incluye"><div><strong>54 cartas únicas</strong><span>Preguntas y repreguntas</span></div><div><strong>Tu edición</strong><span>Nombre, color e ícono a elección</span></div><div><strong>2 formas de jugar</strong><span>Link online + PDF Carta, A4 u Oficio</span></div></section>
+<section class="benefits" aria-label="Qué incluye"><div><strong>54 cartas únicas</strong><span>Preguntas y repreguntas</span></div><div><strong>Tu edición</strong><span>Nombre, personajes, foto o íconos</span></div><div><strong>2 formas de jugar</strong><span>Link online + PDF Carta, A4 u Oficio</span></div></section>
 <section class="demo-section" id="prueba">
- <div class="demo-copy"><p class="eyebrow">PRUÉBALO ANTES DE CREAR EL TUYO</p><h2>Dan y Jacque.</h2><p>Conoce una edición real de 54 cartas. Juega gratis o descarga el mismo mazo para imprimirlo en casa. Las preguntas y el reverso de tu propia edición se crearán a partir de tus respuestas.</p><a class="button primary" href="#demo">Jugar gratis · Dan y Jacque →</a></div>
+ <div class="demo-copy"><p class="eyebrow">PRUÉBALO ANTES DE CREAR EL TUYO</p><h2>Dan y Jacque.</h2><p>Conoce una edición real de 54 cartas. Juega gratis o descarga el mismo mazo para imprimirlo en casa. El reverso de esta muestra tiene dos personajes ilustrados. Crea los tuyos, con el aspecto que tú quieras.</p><a class="button primary" href="#demo">Jugar gratis · Dan y Jacque →</a></div>
  <div class="demo-print"><div class="demo-print-heading"><span class="paper-icon" aria-hidden="true">▤</span><div><h3>Descarga el PDF de ejemplo</h3><p>54 cartas · tiro y retiro · marcas de corte</p></div></div>
  <div class="paper-links"><a href="muestras/dan-y-jacque-carta.pdf" download><strong>Carta</strong><span>9 hojas · 6 cartas por hoja</span><b>↓</b></a><a href="muestras/dan-y-jacque-a4.pdf" download><strong>A4</strong><span>6 hojas · 9 cartas por hoja</span><b>↓</b></a><a href="muestras/dan-y-jacque-oficio.pdf" download><strong>Oficio</strong><span>6 hojas · 216 × 330 mm</span><b>↓</b></a></div>
  <p class="fine">Imprime a doble cara, al 100%, girando por el borde largo. Los tres archivos contienen exactamente las mismas cartas.</p></div>
  </section>
- <section id="crear" class="builder"><div class="section-intro"><p class="eyebrow">DISEÑA TU MAZO</p><h2>Hazlo suyo.</h2><p>Indica sus nombres y al menos un recuerdo, sueño o detalle que los represente. Previsualiza el retiro antes de comprar.</p></div><div class="builder-grid">
-<form id="builderForm" class="form-panel">
- <fieldset><legend><span>1</span> ¿Para quién es?</legend><div id="editionOptions" class="edition-options"></div>
- <label for="context">Tipo de encuentro</label><select id="context" name="context"></select>
- <label for="names">Nombres de quienes jugarán <small>(separados por comas)</small></label><input id="names" name="names" required maxlength="96" placeholder="Ej. Dan, Jacque" autocomplete="off">
- <label for="tone">Profundidad de las preguntas</label><select id="tone" name="tone"><option value="balanceado">Mezcla equilibrada</option><option value="suave">Más ligero y divertido</option><option value="profundo">Más íntimo y reflexivo</option></select>
- <label for="memory">Un recuerdo especial <small>(opcional)</small></label><input id="memory" name="memory" maxlength="90" placeholder="Ej. Nuestro viaje al sur">
- <label for="future">Algo que sueñan hacer <small>(opcional)</small></label><input id="future" name="future" maxlength="90" placeholder="Ej. Recorrer Italia juntos">
- <details class="personal-details"><summary>Hazlo aún más personal</summary><p class="fine">Usaremos estos detalles en preguntas de tu mazo, no solo en la portada.</p>
- <label for="hobby">Algo que disfrutan hacer juntos</label><input id="hobby" maxlength="80" placeholder="Ej. Cocinar, jugar, salir a caminar">
- <label for="place">Un lugar importante para ustedes</label><input id="place" maxlength="80" placeholder="Ej. Nuestro café favorito">
- <label for="inside">Una frase, chiste interno o apodo</label><input id="inside" maxlength="80" placeholder="Ej. Una frase que solo ustedes entienden">
- <label for="occasion">¿Hay algo que quieran celebrar?</label><input id="occasion" maxlength="80" placeholder="Ej. Un aniversario, un cumpleaños">
- </details>
+ <section id="crear" class="builder">
+ <div class="section-intro"><p class="eyebrow">TU TALLER DE CARTAS</p><h2>Crea algo que solo sea de ustedes.</h2><p>Cinco pasos para convertir su historia en un juego. $9.990 por 54 cartas digitales y PDF; puedes revisar todo antes de pagar.</p></div>
+ <div class="wizard-shell" id="wizardShell">
+ <div class="wizard-top"><div class="wizard-top-row"><span id="stepNumber">Paso 1 de 5</span><strong id="stepLabel">Las personas</strong><span class="wizard-price">Desde $9.990</span></div><div class="progress-track" role="progressbar" aria-label="Avance del diseño" aria-valuemin="0" aria-valuemax="5" aria-valuenow="1"><div id="stepProgress"></div></div>
+ <ol class="wizard-steps" aria-label="Etapas de creación"><li aria-current="step">Personas</li><li>Historia</li><li>Estilo</li><li>Personajes</li><li>Revelar</li></ol></div>
+ <form id="builderForm" class="form-panel wizard-form" novalidate>
+ <fieldset class="wizard-step" data-step="0"><legend>¿Con quién vas a jugar?</legend><p class="step-hint">Cada persona podrá tener su propio personaje en el retiro de la carta.</p><div id="editionOptions" class="edition-options"></div>
+ <label for="names">Nombres de quienes jugarán <small>(separados por comas; hasta 12)</small></label><input id="names" name="names" required maxlength="96" placeholder="Ej. Dan, Jacque" autocomplete="off">
+ <div id="nameChips" class="name-chips"></div><label for="context">Tipo de encuentro</label><select id="context" name="context"></select>
  </fieldset>
- <fieldset><legend><span>2</span> Personaliza el retiro</legend>
- <label for="title">Nombre de la edición</label><div class="prefix"><span>Edición</span><input id="title" name="title" required maxlength="48" placeholder="Dan y Jacque"></div>
- <label>Ícono</label><div id="iconOptions" class="icon-options" role="group" aria-label="Elegir icono"></div>
- <label>Color</label><div id="colorOptions" class="color-options" role="group" aria-label="Elegir color"></div>
+ <fieldset class="wizard-step" data-step="1" hidden><legend>Cuéntame algo de ustedes.</legend><p class="step-hint">Estos detalles se convertirán en preguntas propias de su historia. Completa al menos uno.</p>
+ <label for="tone">¿Qué tan profundas serán las conversaciones?</label><select id="tone" name="tone"><option value="balanceado">Mezcla equilibrada</option><option value="suave">Más ligero y divertido</option><option value="profundo">Más íntimo y reflexivo</option></select>
+ <div class="story-grid"><div><label for="memory">Un recuerdo especial</label><input id="memory" name="memory" maxlength="90" placeholder="Ej. Nuestro viaje al sur"></div><div><label for="future">Algo que sueñan hacer</label><input id="future" name="future" maxlength="90" placeholder="Ej. Recorrer Italia juntos"></div><div><label for="hobby">Algo que disfrutan juntos</label><input id="hobby" maxlength="80" placeholder="Ej. Cocinar o salir a caminar"></div><div><label for="place">Un lugar importante</label><input id="place" maxlength="80" placeholder="Ej. Nuestro café favorito"></div><div><label for="inside">Una frase, chiste o apodo</label><input id="inside" maxlength="80" placeholder="Ej. Una frase que solo ustedes entienden"></div><div><label for="occasion">Algo que quieran celebrar</label><input id="occasion" maxlength="80" placeholder="Ej. Un aniversario"></div></div>
  </fieldset>
- <button type="submit" class="button primary wide" id="generate">Generar mis 54 cartas →</button>
- <p class="fine">Puedes revisar tres cartas de ejemplo antes de pagar.</p>
-</form>
-<aside class="preview-panel"><div class="preview-top"><strong>Vista previa</strong><span>En tiempo real</span></div><div class="preview-cards"><div id="previewBack" class="back-card"></div><div id="previewFront" class="front-card"></div></div><div class="preview-labels"><span>RETIRO · idéntico</span><span>TIRO · pregunta</span></div><div class="print-spec"><strong>Diseñado para imprimir</strong><p>63 × 88 mm por carta · PDF Carta, A4 u Oficio · tiro y retiro alineados · líneas de corte.</p></div></aside>
-</div>
-<section id="checkoutPanel" class="checkout-panel" hidden><h2>Tu edición está lista.</h2><p id="deckSummary"></p><div id="sampleCards" class="sample-cards"></div>
+ <fieldset class="wizard-step" data-step="2" hidden><legend>El estilo de su edición.</legend><p class="step-hint">Elige un nombre y el aspecto del reverso. Verás el diseño completo al final.</p>
+ <label for="title">Nombre de la edición</label><div class="prefix"><span>Edición</span><input id="title" name="title" maxlength="48" placeholder="Dan y Jacque"></div>
+ <label>Color de fondo</label><div id="colorOptions" class="color-options" role="group" aria-label="Elegir color"></div>
+ <label>Composición</label><div id="layoutOptions" class="layout-options" role="group" aria-label="Composición del retiro"></div>
+ <label>Textura</label><div id="patternOptions" class="pattern-options" role="group" aria-label="Textura del retiro"></div>
+ <label>Marco</label><div id="borderOptions" class="border-options" role="group" aria-label="Marco del retiro"></div>
+ </fieldset>
+ <fieldset class="wizard-step" data-step="3" hidden><legend>¡Dale vida al retiro!</legend><p class="step-hint">Crea un monito por cada persona, selecciona un símbolo o usa una fotografía. Todo se imprimirá en el mismo diseño.</p>
+ <div id="artModes" class="art-modes" role="group" aria-label="Tipo de ilustración"></div>
+ <div id="modeIcon" hidden><label>Elige un ícono</label><div id="iconOptions" class="icon-options" role="group" aria-label="Elegir icono"></div></div>
+ <div id="modeAvatars"><div class="editor-heading"><strong>Sus personajes</strong><span id="avatarCount"></span></div><div id="avatarPeople" class="avatar-people" role="group" aria-label="Participantes"></div>
+ <div class="avatar-workspace"><div class="avatar-stage"><div id="avatarLarge"></div><h3 id="avatarName"></h3><div class="avatar-actions"><button id="randomAvatar" type="button" class="button secondary">Sorpréndeme</button><button id="resetAvatar" type="button" class="text-link">Reiniciar</button></div></div>
+ <div class="avatar-settings"><div id="avatarTabs" class="avatar-tabs" role="group" aria-label="Categoría de personalización"></div><div id="avatarControls" class="avatar-controls"></div></div></div>
+ <p class="fine">Ilustraciones originales editables; no se envían fotos ni datos a servicios externos de inteligencia artificial.</p></div>
+ <div id="modePhoto" hidden><label for="photoFile">Sube tu fotografía</label><input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp"><p class="fine">JPG, PNG o WebP de hasta 12 MB. Usa una imagen que tengas permiso de compartir. Se recorta y optimiza en tu navegador sin subirla hasta crear el pedido.</p><p id="photoStatus" role="status" class="fine">Elige una foto.</p>
+ <div id="photoAdjust" class="photo-adjust" hidden><canvas id="photoCanvas" width="640" height="640" aria-label="Recorte cuadrado de tu fotografía"></canvas><div class="photo-sliders"><label for="photoZoom">Zoom</label><input id="photoZoom" type="range" min="1" max="2.5" value="1" step=".05"><label for="photoX">Posición horizontal</label><input id="photoX" type="range" min="0" max="100" value="50"><label for="photoY">Posición vertical</label><input id="photoY" type="range" min="0" max="100" value="50"><button id="removePhoto" class="text-link" type="button">Eliminar foto</button></div></div></div>
+ </fieldset>
+ <fieldset class="wizard-step" data-step="4" hidden><legend>Tu historia está a punto de ser un mazo.</legend><div class="reveal-intro"><div class="reveal-deck" aria-hidden="true"><i></i><i></i><i>✧</i></div><h3 id="revealTitle">Tu edición</h3><p id="revealSummary"></p><p>Al revelar, verás el retiro que diseñaste y algunas de las preguntas. Después eliges si lo quieres digital, ampliado o impreso.</p><strong>54 cartas + PDF · $9.990</strong></div></fieldset>
+ <p id="wizardError" class="wizard-error" role="alert" hidden></p>
+ <div class="wizard-nav"><button type="button" id="stepBack" class="button secondary" hidden>← Atrás</button><button type="button" id="stepNext" class="button primary">Continuar →</button><button type="submit" class="button primary" id="generate" hidden>Revelar mi mazo ✦</button></div>
+ <p class="wizard-note">Puedes volver a cualquier paso y cambiar tu diseño antes de comprar.</p>
+ </form></div>
+<section id="checkoutPanel" class="checkout-panel reveal-panel" hidden><div class="reveal-heading"><p class="eyebrow">¡LO CONSEGUISTE!</p><h2>Tu edición está lista.</h2><p id="deckSummary"></p><button type="button" id="editDesign" class="button secondary">Editar mi diseño</button></div><div class="reveal-cards"><div><div id="previewBack" class="back-card"></div><span>RETIRO PERSONALIZADO</span></div><div><div id="previewFront" class="front-card"></div><span>TIRO · PREGUNTA</span></div></div><h3>Tres preguntas de tu mazo</h3><div id="sampleCards" class="sample-cards"></div>
 <form id="checkoutForm">
  <h3>Completa tu compra</h3><div class="purchase-options">
  <div class="base-product"><div><strong>Rompehielo personalizado</strong><span>54 cartas · juego online y PDF en 3 formatos</span></div><b>$9.990</b></div>
  <label class="addon"><input type="checkbox" id="extension"><span><strong>Amplía tu mazo a 108 cartas</strong><small>54 preguntas nuevas, personalizadas y listas para imprimir.</small></span><b>+$5.000</b></label>
- <label class="addon"><input type="checkbox" id="physical"><span><strong>Recíbelo impreso en casa</strong><small id="physicalDescription">Impresión física de tu mazo completo y envío incluido en Chile continental.</small></span><b id="physicalPrice">+$34.990</b></label>
+ <label class="addon"><input type="checkbox" id="physical"><span><strong>Recíbelo impreso en casa</strong><small id="physicalDescription">Impresión física de tu mazo completo y envío incluido en Chile continental. Desde $29.990 en total.</small></span><b id="physicalPrice">+$20.000</b></label>
  <p id="physicalNotice" class="fine" hidden>La impresión física aún no está disponible para comprar. Puedes ver el precio.</p>
  </div>
  <div id="shippingFields" class="shipping-fields" hidden><h3>Datos de despacho</h3><p class="fine">Se guardan cifrados y solo se usan para preparar y entregar tu pedido; no aparecen en el juego compartido.</p>
