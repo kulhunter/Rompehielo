@@ -1,115 +1,43 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-CL">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>ROMPEHIELO</title>
-  <meta name="description" content="Rompehielo — preguntas que generan conversación real. Sin estrés, sin filtro, con inteligencia.">
-  <meta name="theme-color" content="#0a0a0c">
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172333"><meta name="description" content="Crea un juego de 54 cartas a la medida de tu historia. Recibe tu Rompehielo online y un PDF a doble cara, listo para imprimir.">
+<title>Rompehielo — Tu historia. Tu juego.</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="shop.css">
 </head>
 <body>
-
-  <!-- ===== PANTALLA 1: BIENVENIDA + ONBOARDING CONVERSACIONAL ===== -->
-  <section id="screenOnboarding" class="screen screen-onboarding active">
-    <div class="onboarding-container">
-
-      <!-- Logo y tagline -->
-      <div class="brand-header" id="brandHeader">
-        <div class="brand-icon">🧊</div>
-        <h1 class="brand-title">ROMPEHIELO</h1>
-        <p class="brand-tagline">Preguntas que generan conversación real</p>
-      </div>
-
-      <!-- Chat conversacional -->
-      <div class="chat-area" id="chatArea">
-        <!-- Los mensajes se agregan dinámicamente -->
-      </div>
-
-      <!-- Input del usuario -->
-      <div class="chat-input-area" id="chatInputArea">
-        <div class="chat-input-wrap">
-          <input type="text" id="chatInput" placeholder="Escribe aquí..." autocomplete="off" enterkeyhint="send">
-          <button id="chatSendBtn" class="chat-send-btn" aria-label="Enviar">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/></svg>
-          </button>
-        </div>
-        <!-- Opciones rápidas (se renderizan dinámicamente) -->
-        <div class="quick-options" id="quickOptions"></div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ===== PANTALLA 2: EL JUEGO DE CARTAS ===== -->
-  <section id="screenGame" class="screen screen-game">
-    <div class="game-container">
-
-      <!-- Turn indicator -->
-      <div class="turn-indicator" id="turnIndicator">
-        <div class="turn-label">TURNO DE</div>
-        <div class="turn-name" id="turnName">—</div>
-        <div class="turn-progress">
-          <div class="progress-dots" id="progressDots"></div>
-        </div>
-      </div>
-
-      <!-- 3D Flip Card -->
-      <div class="card-arena">
-        <div class="card-3d-wrapper" id="card3D">
-
-          <!-- FRONT -->
-          <article class="card-face card-front" id="cardFront">
-            <div class="card-corner-tag">
-              <span class="tag-category" id="cardCategory">💬</span>
-              <span class="tag-depth" id="cardDepth">SUAVE</span>
-            </div>
-            <div class="card-question-box">
-              <h1 class="card-quote" id="cardQuestion">Toca para comenzar</h1>
-            </div>
-            <div class="card-footer">
-              <span class="card-hint">TOCA PARA VOLTEAR</span>
-              <span class="card-number" id="cardNumber">#01</span>
-            </div>
-          </article>
-
-          <!-- BACK -->
-          <article class="card-face card-back">
-            <div class="card-corner-tag">
-              <span class="tag-category text-gold">✦ TIRA DEL HILO</span>
-              <span class="tag-depth">PROFUNDIZA</span>
-            </div>
-            <div class="card-question-box">
-              <h2 class="card-quote card-followup" id="cardFollowUp">¿Por qué crees eso?</h2>
-            </div>
-            <div class="card-footer">
-              <span class="card-hint">TOCA PARA VOLVER</span>
-              <span class="card-number">🔥</span>
-            </div>
-          </article>
-
-        </div>
-      </div>
-
-      <!-- Action buttons -->
-      <div class="game-actions">
-        <button class="action-btn btn-restart" id="btnRestart" aria-label="Reiniciar">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-        </button>
-        <button class="action-btn btn-next" id="btnNext">
-          <span>Siguiente</span>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-        </button>
-      </div>
-
-    </div>
-  </section>
-
-  <script src="app.js"></script>
-</body>
-</html>
+<header class="site-header"><a href="./" class="wordmark"><span class="brand-icon" data-brand-icon></span>ROMPE<span>HIELO</span></a><nav><a href="juego-gratis.html">Jugar gratis</a><a href="#crear" class="nav-create">Crear mi mazo</a></nav></header>
+<main id="store">
+<section class="hero">
+ <div class="hero-content"><p class="eyebrow">UN REGALO PARA CONVERSAR</p><h1>Tu historia.<br>Tu propio juego.</h1><p class="hero-desc">54 preguntas que acercan. Crea un juego de cartas inspirado en las personas que más quieres, para jugar online o convertirlo en un mazo físico.</p><div class="offer"><strong>$9.990</strong><span>CLP · un solo pago<br>Juego online + PDF imprimible</span></div><a class="button primary" href="#crear">Personalizar mi Rompehielo <span>→</span></a><p class="fine">Entrega digital tras confirmar el pago · Sin despacho</p><a id="recoverOrder" href="#" hidden>Recuperar mi última compra</a></div>
+ <div class="hero-art" aria-label="Ejemplo de cartas personalizadas"><div class="art-deck back-card" data-hero-back></div><div class="art-deck front-card" data-hero-front></div><div class="art-caption"><span>✦</span> Un mazo que solo podría ser de ustedes.</div></div>
+</section>
+<section class="benefits" aria-label="Qué incluye"><div><strong>54 cartas únicas</strong><span>Preguntas y repreguntas</span></div><div><strong>Tu edición</strong><span>Nombre, color e ícono a elección</span></div><div><strong>2 formas de jugar</strong><span>Link online + PDF A4</span></div></section>
+<section id="crear" class="builder"><div class="section-intro"><p class="eyebrow">DISEÑA TU MAZO</p><h2>Hazlo suyo.</h2><p>Cuéntanos un poco de las personas que jugarán. Previsualiza el retiro antes de comprar.</p></div><div class="builder-grid">
+<form id="builderForm" class="form-panel">
+ <fieldset><legend><span>1</span> ¿Para quién es?</legend><div id="editionOptions" class="edition-options"></div>
+ <label for="context">Tipo de encuentro</label><select id="context" name="context"></select>
+ <label for="names">Nombres de quienes jugarán <small>(opcional)</small></label><input id="names" name="names" maxlength="96" placeholder="Ej. Jacque, Dan" autocomplete="off">
+ <label for="tone">Profundidad de las preguntas</label><select id="tone" name="tone"><option value="balanceado">Mezcla equilibrada</option><option value="suave">Más ligero y divertido</option><option value="profundo">Más íntimo y reflexivo</option></select>
+ <label for="memory">Un recuerdo especial <small>(opcional)</small></label><input id="memory" name="memory" maxlength="90" placeholder="Ej. Nuestro viaje al sur">
+ <label for="future">Algo que sueñan hacer <small>(opcional)</small></label><input id="future" name="future" maxlength="90" placeholder="Ej. Recorrer Italia juntos">
+ </fieldset>
+ <fieldset><legend><span>2</span> Personaliza el retiro</legend>
+ <label for="title">Nombre de la edición</label><div class="prefix"><span>Edición</span><input id="title" name="title" required maxlength="48" placeholder="Jacque y Dan"></div>
+ <label>Ícono</label><div id="iconOptions" class="icon-options" role="group" aria-label="Elegir icono"></div>
+ <label>Color</label><div id="colorOptions" class="color-options" role="group" aria-label="Elegir color"></div>
+ </fieldset>
+ <button type="submit" class="button primary wide" id="generate">Generar mis 54 cartas →</button>
+ <p class="fine">Puedes revisar tres cartas de ejemplo antes de pagar.</p>
+</form>
+<aside class="preview-panel"><div class="preview-top"><strong>Vista previa</strong><span>En tiempo real</span></div><div class="preview-cards"><div id="previewBack" class="back-card"></div><div id="previewFront" class="front-card"></div></div><div class="preview-labels"><span>RETIRO · idéntico</span><span>TIRO · pregunta</span></div><div class="print-spec"><strong>Diseñado para imprimir</strong><p>63 × 88 mm por carta · 9 por hoja · 6 hojas A4 a doble cara · líneas de corte.</p></div></aside>
+</div>
+<section id="checkoutPanel" class="checkout-panel" hidden><h2>Tu edición está lista.</h2><p id="deckSummary"></p><div id="sampleCards" class="sample-cards"></div><form id="checkoutForm"><label for="email">Correo electrónico para el pago</label><input type="email" id="email" required maxlength="160" autocomplete="email" placeholder="tu@email.cl"><label class="consent"><input type="checkbox" id="consent" required><span>Entiendo que recibiré un producto digital. Quien tenga el enlace del juego podrá ver sus cartas y descargar el PDF; no incluiré datos privados que no quiera compartir.</span></label><button class="button primary wide" id="payButton" type="submit">Pagar $9.990 con Flow →</button><p id="paymentStatus" role="status" class="status" aria-live="polite"></p></form></section></section>
+<section class="steps"><h2>De una pantalla a una sobremesa.</h2><div class="step-grid"><article><h3>Personaliza</h3><p>Elige a quién va dirigido, el tipo de preguntas y cómo se verá cada reverso.</p></article><article><h3>Recibe</h3><p>Después del pago confirmado, accede a tu juego y descarga el PDF.</p></article><article><h3>Imprime y juega</h3><p>Imprime en A4 al 100%, a doble cara y volteando por el borde largo. Recorta por las marcas.</p></article></div></section>
+</main>
+<main id="orderView" class="single-view" hidden><div class="result-panel"><p class="eyebrow">TU COMPRA</p><h1 id="orderHeading">Estamos verificando tu pago</h1><p id="orderMessage" role="status" aria-live="polite"></p><button class="button primary" id="refreshOrder">Consultar de nuevo</button><a class="text-link" href="./">Volver a Rompehielo</a></div></main>
+<main id="gameView" class="single-view" hidden><div class="game-shell"><div class="game-head"><p class="eyebrow">TU ROMPEHIELO</p><h1 id="gameTitle"></h1><p id="gameProgress" role="status"></p></div><div id="gameCard" class="front-card playable" role="button" tabindex="0" aria-label="Voltear carta"></div><div class="game-controls"><button id="flip" class="button secondary">Voltear</button><button id="next" class="button primary">Siguiente →</button></div><div class="game-utilities"><button id="pdf" class="button secondary">Descargar PDF</button><button id="share" class="button secondary">Copiar enlace</button><button id="resetGame" class="text-link">Reiniciar mazo</button></div><p id="gameStatus" role="status" aria-live="polite"></p><details class="print-help"><summary>Cómo imprimir y jugar</summary><p>Imprime las 12 páginas de cartas en A4, sin ajustar, a tamaño real (100%), a doble cara y con giro por el borde largo. Usa cartulina compatible con tu impresora. Haz una prueba con las páginas 1 y 2, verifica el registro y corta las líneas. En cada turno, saca una carta, responde la pregunta y, si quieres, tira del hilo. Puedes pasar cualquier carta.</p></details></div></main>
+<footer><span>ROMPEHIELO · Hecho para conectar.</span><a href="juego-gratis.html">Versión gratuita</a></footer>
+<script src="vendor/jspdf.umd.min.js" defer></script><script type="module" src="shop.js"></script>
+</body></html>

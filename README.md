@@ -1,90 +1,26 @@
-# 🧊 ROMPEHIELO
+# ROMPEHIELO — Tu historia. Tu juego.
 
-> **El motor de conversación contextual para citas, parejas, amigos, grupos, familia y fiestas.**  
-> Basado en la ingeniería inversa de los mejores productos del género (*The AND*, *We're Not Really Strangers*, *Peelr*).  
-> **100% web, PWA offline, sin dependencias, con más de 1.050 preguntas únicas en español.**
+Producto de 9.990 CLP: mazo de 54 cartas personalizadas, juego digital compartible y PDF A4 en 12 páginas (6 hojas dúplex, 9 cartas por lado, tamaño 63 × 88 mm). Personalización de contexto, profundidad, nombres, recuerdos/sueños, nombre de edición, color e icono. El retiro siempre es idéntico; tanto pregunta como repregunta van en el tiro.
 
----
+## Sitio
 
-## ✨ Características Principales
+* `index.html`: tienda y personalizador, vista previa, pago y juego digital pagado.
+* `juego-gratis.html`: la experiencia anterior con motor conversacional; acceso libre.
+* `index-v2.html`: versión experimental anterior, preservada.
+* `data/questions.json`: banco existente de 1.050 preguntas de 14 contextos.
+* `deck.mjs`: formato validado y generador compartido.
+* `pdf.js`: PDF vectorial 54 cartas con marcas de corte y registro centrado.
+* `vendor/jspdf.umd.min.js`: jsPDF 4.2.1 (MIT, licencia junto al archivo), servido localmente.
+* `workers/rompehielo/`: API de Flow y persistencia D1; [instrucciones de despliegue](workers/rompehielo/README.md).
 
-1. **Segmentación Hiper-Contextual (14 Sub-Contextos)**:
-   - **Salidas de a Dos**:
-     - *Cita Tinder / Primera Cita* (química, humor, sin interrogatorio laboral)
-     - *Cita sin saber si es romántica o no* (el dilema "¿hay onda o somos amigos?")
-     - *Salida no romántica de 2 compas/colegas* (curiosidad, proyectos, vida)
-     - *Pareja que lleva poco (< 1 año)* (descubrimiento, ternura, primeras manías)
-     - *Pareja de muchos años / convivencia* (salir de la rutina, revivir complicidad, humor doméstico)
-   - **Grupos y Amistad**:
-     - *Gente que por primera vez se ve* (desconocidos en cenas, cowork, opiniones inútiles universales)
-     - *Amigos de toda la vida* (nostalgia, peores anécdotas, debates acalorados sanos)
-     - *Amigos recientes* (pasar de conocidos a amistad real)
-     - *Parejas + Amigos solteros* (equilibrio perfecto sin exclusión ni incomodidades)
-     - *Doble Cita (Parejas con parejas)* (complicidad de a 4, alianzas y comparaciones divertidas)
-   - **Familia y Raíces**:
-     - *Reunión familiar general* (padres, tíos, abuelos, tradiciones, recuerdos de infancia)
-     - *Juntada de Hermanos* (secretos ocultados a los papás, lealtades, quién era el regalón)
-     - *La Mesa de los Primos* (la mejor mesa de la fiesta, anécdotas prohibidas)
-   - **Fiesta y Carrete**:
-     - *Carrete / Fiesta / Previa con copas* (alta energía, confesiones, bajones épicos)
+GitHub Pages despliega la rama main automáticamente. El backend se despliega por separado en Cloudflare; no comprometer credenciales al repo. La tienda muestra una vista previa aun sin backend, pero deja el pago deshabilitado.
 
-2. **Progresión Psicológica de Profundidad (3 Niveles)**:
-   - **Nivel 1: Suave 🧊** (Icebreaker, percepción, humor, cero riesgo).
-   - **Nivel 2: Medio 💬** (Conexión, anécdotas, historias y opiniones).
-   - **Nivel 3: Profundo 🔥** (Vulnerabilidad sana, valores, reflexión y emoción).
+## Pruebas
 
-3. **Mecánica "🔥 Tira del Hilo" & Rondas Especiales**:
-   - Cada carta cuenta con repreguntas diseñadas para profundizar en la historia.
-   - Cada 5 rondas se activa una dinámica sorpresa: *Silla Caliente (Hot Seat)*, *Votación Simultánea* o *Ronda Relámpago*.
+Usa Node 22+ y `npm test`. Para abrir localmente ejecuta `python3 -m http.server 8080`.
 
-4. **Módulo Print & Play (Tarjetas Imprimibles Físicas)**:
-   - Generador integrado de planchas en formato A4 / Carta con líneas de corte.
-   - Listas para imprimir en papel opalina o cartulina couche en tu casa o imprenta.
-   - Diseñado para jugar offline en cabañas, campings, fogatas o la mesa del velador.
+## Impresión
 
-5. **Estrategia de Monetización Integrada**:
-   - Acceso web gratuito sin registro para máxima viralidad en redes (TikTok / Reels).
-   - Banner de reserva para el mazo físico de naipe coleccionista (350g con barniz mate y caja rígida).
-   - Listo para integrar pasarelas de pago (MercadoPago, Flow, Stripe, Gumroad).
+A4 vertical, escala real 100%, dúplex, borde largo. Imprime primero las páginas 1 y 2 como prueba, verifica alineación de tu impresora y recorta usando marcas. Usa papel/cartulina permitido por tu impresora. Las tolerancias de registro dependen del equipo. No ajustar a página.
 
----
-
-## 🚀 Despliegue en GitHub Pages
-
-El proyecto incluye el workflow automatizado de GitHub Actions en `.github/workflows/pages.yml`.
-
-Para desplegarlo en tu repositorio [`kulhunter/Rompehielo`](https://github.com/kulhunter/Rompehielo):
-
-1. Clona o añade el remoto:
-   ```bash
-   git remote add origin https://github.com/kulhunter/Rompehielo.git
-   ```
-2. Sube los cambios a la rama principal:
-   ```bash
-   git branch -M main
-   git push -u origin main
-   ```
-3. En tu repositorio de GitHub, ve a **Settings** → **Pages** → en *Build and deployment* selecciona **GitHub Actions**.
-4. ¡Listo! Tu app estará en línea inmediatamente en `https://kulhunter.github.io/Rompehielo/`.
-
----
-
-## 💻 Ejecución Local
-
-Dado que es una aplicación web pura (HTML5, CSS3, JS ES6 Vanilla y Service Workers):
-
-```bash
-# Con Python 3:
-python3 -m http.server 8080
-
-# O con Node:
-npx serve .
-```
-
-Abre en tu navegador `http://localhost:8080`.
-
----
-
-## 📄 Licencia
-
-Código bajo licencia MIT. Las preguntas y estructura contextual son una creación original para Rompehielo.
+Código MIT; preguntas originales de Rompehielo.

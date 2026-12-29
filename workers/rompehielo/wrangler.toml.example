@@ -1,0 +1,14 @@
+# Standalone option. If the tikk-checkout Worker already has Flow secrets,
+# use the additive integration instructions in README.md instead.
+name = "rompehielo-checkout"
+main = "index.mjs"
+compatibility_date = "2026-12-28"
+workers_dev = true
+routes = [{ pattern = "api.tikk.cl/rompehielo/*", zone_name = "tikk.cl" }]
+[vars]
+FLOW_API_BASE = "https://sandbox.flow.cl/api"
+ROMPEHIELO_ENABLED = "false"
+[[d1_databases]]
+binding = "DB"
+database_name = "tikk-orders"
+database_id = "YOUR_D1_ID"
