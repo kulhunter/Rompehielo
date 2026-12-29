@@ -1,5 +1,5 @@
-// Public endpoint only. Flow secrets must live in the Worker environment.
-export const API_BASE='https://api.tikk.cl/rompehielo';
-
-// Set true ONLY on a separate sandbox test site. Production must remain false.
+export const CANONICAL='https://dantagle.cl/rompehielo/';
+export const API_BASE='/api/checkout/v1';
+export const PRODUCT='rompehielo';
+// Keep false on the public site; only a separate sandbox test site may enable this.
 export const ALLOW_SANDBOX=false;

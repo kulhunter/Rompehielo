@@ -1,26 +1,20 @@
 # ROMPEHIELO — Tu historia. Tu juego.
 
-Producto de 9.990 CLP: mazo de 54 cartas personalizadas, juego digital compartible y PDF A4 en 12 páginas (6 hojas dúplex, 9 cartas por lado, tamaño 63 × 88 mm). Personalización de contexto, profundidad, nombres, recuerdos/sueños, nombre de edición, color e icono. El retiro siempre es idéntico; tanto pregunta como repregunta van en el tiro.
+Producto de $9.990 CLP: mazo de 54 cartas personalizadas, juego digital compartible y PDF A4 de 12 páginas (6 hojas dúplex, 9 cartas por lado, formato 63 × 88 mm). Nombre, ícono y color de edición, contexto, profundidad, nombres y recuerdos. El retiro es idéntico en todas las cartas.
 
-## Sitio
+## Sitio comercial
+**https://dantagle.cl/rompehielo/** — la versión canónica, en [kulhunter/dantagle](https://github.com/kulhunter/dantagle/tree/main/rompehielo).
 
-* `index.html`: tienda y personalizador, vista previa, pago y juego digital pagado.
-* `juego-gratis.html`: la experiencia anterior con motor conversacional; acceso libre.
-* `index-v2.html`: versión experimental anterior, preservada.
-* `data/questions.json`: banco existente de 1.050 preguntas de 14 contextos.
-* `deck.mjs`: formato validado y generador compartido.
-* `pdf.js`: PDF vectorial 54 cartas con marcas de corte y registro centrado.
-* `vendor/jspdf.umd.min.js`: jsPDF 4.2.1 (MIT, licencia junto al archivo), servido localmente.
-* `workers/rompehielo/`: API de Flow y persistencia D1; [instrucciones de despliegue](workers/rompehielo/README.md).
+La versión de GitHub Pages de este repositorio conserva el personalizador y la experiencia gratuita original (`juego-gratis.html`), pero deriva la compra a Dantagle.cl porque el checkout se protege con una sesión del mismo origen. Los mazos autorizados se entregan por el mismo sistema de Flow de Dantagle, nunca por un enlace de Tikk. La antigua implementación independiente de Worker fue retirada del árbol activo para evitar desplegar accidentalmente una ruta incorrecta.
 
-GitHub Pages despliega la rama main automáticamente. El backend se despliega por separado en Cloudflare; no comprometer credenciales al repo. La tienda muestra una vista previa aun sin backend, pero deja el pago deshabilitado.
-
-## Pruebas
-
-Usa Node 22+ y `npm test`. Para abrir localmente ejecuta `python3 -m http.server 8080`.
+## Implementación
+- `index.html`, `shop.js`, `shop.css`: tienda y personalizador.
+- `deck.mjs`: formato de mazo compartido y validado en servidor.
+- `pdf.js`: PDF vectorial a partir del mazo autorizado.
+- `data/questions.json`: banco original de 1.050 preguntas.
+- `vendor/jspdf.umd.min.js`: jsPDF 4.2.1 bajo licencia MIT.
+- `api/checkout/v1` en dantagle.cl: integración central en `kulhunter/dantagle/workers/dantagle-checkout`. El producto tiene una compuerta propia deshabilitada por defecto hasta validar Flow.
+- Cambios de frontend se sincronizan en ambos repositorios; prueba `node --test tests/deck.test.mjs`. Las pruebas de pago viven en el checkout de Dantagle.
 
 ## Impresión
-
-A4 vertical, escala real 100%, dúplex, borde largo. Imprime primero las páginas 1 y 2 como prueba, verifica alineación de tu impresora y recorta usando marcas. Usa papel/cartulina permitido por tu impresora. Las tolerancias de registro dependen del equipo. No ajustar a página.
-
-Código MIT; preguntas originales de Rompehielo.
+A4 vertical, escala 100%, dúplex por borde largo. Haz una prueba de registro con las dos primeras páginas antes de imprimir todo. Usa cartulina compatible con tu impresora.
