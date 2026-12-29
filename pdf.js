@@ -3,6 +3,22 @@ import {printBack} from './back-art.mjs';
 const W=63,H=88;
 export const PAPER={carta:{label:'Carta',size:[215.9,279.4],cols:3,rows:2},a4:{label:'A4',size:[210,297],cols:3,rows:3},oficio:{label:'Oficio (216 × 330 mm)',size:[215.9,330.2],cols:3,rows:3}};
 export function printSpec(count,format='a4'){const p=PAPER[format];if(!p)throw Error('Tamaño de papel no admitido.');const perSheet=p.cols*p.rows;return {...p,perSheet,sheets:Math.ceil(count/perSheet),pages:Math.ceil(count/perSheet)*2}};
+// Shared by the printable PDF and the on-screen sheet viewer.
+export function sheetGeometry(count,format='a4',sheet=0,reverse=false){
+ const spec=printSpec(count,format);
+ if(!Number.isInteger(sheet)||sheet<0||sheet>=spec.sheets)throw Error('Hoja fuera de rango.');
+ const x=(spec.size[0]-spec.cols*W)/2,y=(spec.size[1]-spec.rows*H)/2;
+ const slots=[];
+ for(let i=0;i<spec.perSheet;i++){
+  const index=sheet*spec.perSheet+i;if(index>=count)continue;
+  const column=reverse?spec.cols-1-i%spec.cols:i%spec.cols;
+  slots.push({index,x:x+column*W,y:y+Math.floor(i/spec.cols)*H,w:W,h:H});
+ }
+ const marks=[];
+ for(let i=0;i<=spec.cols;i++){let xx=x+i*W;marks.push([xx,y-5,xx,y-1],[xx,y+spec.rows*H+1,xx,y+spec.rows*H+5]);}
+ for(let i=0;i<=spec.rows;i++){let yy=y+i*H;marks.push([x-5,yy,x-1,yy],[x+spec.cols*W+1,yy,x+spec.cols*W+5,yy]);}
+ return {...spec,x,y,slots,marks};
+}
 const rgb=hex=>hex.slice(1).match(/.{2}/g).map(x=>parseInt(x,16));
 // Text uses PDF's built-in Latin fonts; normalize common typographic punctuation.
 function latin(s){return String(s).replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2013\u2014]/g,'-').replace(/\u2026/g,'...').replace(/[^\x20-\xff]/g,'?')}
@@ -59,18 +75,18 @@ function crop(doc,{x:X,y:Y,cols,rows}){
 }
 export function buildPDF(raw,jsPDF,format='a4'){
  const deck=validateDeck(raw), layout=printSpec(deck.cards.length,format);
- const {size,cols,rows,perSheet,sheets}=layout;
- const X=(size[0]-cols*W)/2,Y=(size[1]-rows*H)/2;
+ const {size,cols,rows,sheets}=layout;
+ const {x:X,y:Y}=sheetGeometry(deck.cards.length,format);
  const doc=new jsPDF({orientation:'portrait',unit:'mm',format:size,compress:true,putOnlyUsedFonts:true});
  const k=72/25.4;
  if(deck.backDesign){doc.beginFormObject(0,0,W*k,H*k,new doc.Matrix(1,0,0,1,0,0));printBack(doc,deck,0,0);doc.endFormObject('rompehielo-back');}
  doc.setProperties({title:'Rompehielo - Edición '+latin(deck.edition),subject:deck.cards.length+' cartas para imprimir a doble cara en '+layout.label,creator:'Rompehielo'});
  for(let sheet=0;sheet<sheets;sheet++){
   if(sheet>0)doc.addPage(size,'portrait');
-  for(let i=0;i<perSheet;i++){const n=sheet*perSheet+i;if(n<deck.cards.length)front(doc,deck,deck.cards[n],n,X+(i%cols)*W,Y+Math.floor(i/cols)*H)}
+  for(const slot of sheetGeometry(deck.cards.length,format,sheet).slots)front(doc,deck,deck.cards[slot.index],slot.index,slot.x,slot.y);
   crop(doc,{x:X,y:Y,cols,rows});doc.addPage(size,'portrait');
   // Flip on the long edge; columns are mirrored so fronts and backs align.
-  for(let i=0;i<perSheet;i++){const n=sheet*perSheet+i;if(n<deck.cards.length){const bx=X+(cols-1-i%cols)*W,by=Y+Math.floor(i/cols)*H;if(deck.backDesign)doc.doFormObject('rompehielo-back',new doc.Matrix(1,0,0,1,bx*k,(size[1]-by-H)*k));else back(doc,deck,bx,by)}}
+  for(const {x:bx,y:by} of sheetGeometry(deck.cards.length,format,sheet,true).slots){if(deck.backDesign)doc.doFormObject('rompehielo-back',new doc.Matrix(1,0,0,1,bx*k,(size[1]-by-H)*k));else back(doc,deck,bx,by)}
   crop(doc,{x:X,y:Y,cols,rows});
  }
  return doc;

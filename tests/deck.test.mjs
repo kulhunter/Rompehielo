@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {createRequire} from 'node:module';
 import {generateDeck,extendDeck,validateDeck,CONTEXTS,COUNT,MAX_COUNT,priceFor} from '../deck.mjs';
-import {buildPDF,PAPER,printSpec} from '../pdf.js';
+import {buildPDF,PAPER,printSpec,sheetGeometry} from '../pdf.js';
 const bank=JSON.parse(readFileSync(new URL('../data/questions.json',import.meta.url)));
 const demo=JSON.parse(readFileSync(new URL('../data/demo.json',import.meta.url)));
 test('all 14 contexts and 3 tones yield 54 + 54 distinct and genuinely personalized cards',()=>{
@@ -58,4 +58,15 @@ test('photo design produces an embedded image and survives validation and extens
  try{const cjs=join(temp,'jspdf.cjs');copyFileSync(new URL('../vendor/jspdf.umd.min.js',import.meta.url),cjs);const {jsPDF}=createRequire(import.meta.url)(cjs);
  const pdf=buildPDF(deck,jsPDF,'a4');assert.equal(pdf.getNumberOfPages(),12);assert(pdf.output().includes('/Subtype /Image'));
  }finally{rmSync(temp,{recursive:true,force:true})}
+});
+
+test('web print preview and PDF share sheet geometry, mirrored slots and crop marks',()=>{
+ for(const n of [54,108])for(const f of Object.keys(PAPER)){
+  const spec=printSpec(n,f);
+  for(let i=0;i<spec.sheets;i++){
+   const a=sheetGeometry(n,f,i,false),b=sheetGeometry(n,f,i,true);
+   assert.equal(a.slots.length,b.slots.length);assert.deepEqual(a.marks,b.marks);
+   a.slots.forEach((slot,j)=>{const mirror=b.slots[j];assert.equal(slot.index,mirror.index);assert.equal(slot.y,mirror.y);assert(Math.abs(slot.x+mirror.x+slot.w-spec.size[0])<.001)})
+  }
+ }
 });

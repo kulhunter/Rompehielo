@@ -1,5 +1,5 @@
 import {PRICE,COUNT,MAX_COUNT,EXTENSION_PRICE,PRINT_PRICE,priceFor,EDITIONS,CONTEXTS,COLORS,ICONS,clean,iconSVG,generateDeck,extendDeck,validateDeck} from './deck.mjs';
-import {downloadPDF,printSpec} from './pdf.js';
+import {setupPrintPreview} from './print-preview.mjs';
 import {backSVG} from './back-art.mjs';
 import {createEditor,namesFrom} from './editor.mjs';
 import {API_BASE,ALLOW_SANDBOX,CANONICAL,PRODUCT} from './config.js';
@@ -13,7 +13,8 @@ let design={edition:'pareja',icon:'heart',color:'coral'},deck=null, extendedDeck
 const API=API_BASE.replace(/\/$/,'');
 const tokenValid=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 const canonicalHere=location.origin===new URL(CANONICAL).origin&&location.pathname===new URL(CANONICAL).pathname;
-let receipt=null;
+let receipt=null,welcomeStep=0,printViewer=null,demoPromise=null;
+const demoData=()=>demoPromise||(demoPromise=fetch('data/demo.json').then(r=>{if(!r.ok)throw Error('No pudimos cargar el mazo de ejemplo.');return r.json()}).then(validateDeck).catch(e=>{demoPromise=null;throw e}));
 function styleCard(el,deck){const color=COLORS[deck.color]||COLORS.coral;el.style.setProperty('--card-color',color.hex);el.style.setProperty('--card-ink',color.ink)}
 function back(el,deck){styleCard(el,deck);el.classList.add('back-card');el.classList.remove('front-card');el.replaceChildren();el.classList.toggle('custom-back',!!deck.backDesign);
  if(deck.backDesign){el.innerHTML=backSVG(deck);el.setAttribute('aria-label',(el.id==='gameCard'?'Voltear carta. ':'')+'Retiro de la edición '+deck.edition);return}el.setAttribute('aria-label',(el.id==='gameCard'?'Voltear carta. ':'')+'Retiro de la edición '+deck.edition);
@@ -84,15 +85,25 @@ function setup(){
  });
  $('checkoutForm').addEventListener('submit',checkout);
  $('extension').addEventListener('change',renderCart);$('physical').addEventListener('change',renderCart);
- $('paperFormat').addEventListener('change',updatePrintInstructions);
+ printViewer=setupPrintPreview({front,back});
+ $('previewPDF').addEventListener('click',()=>{if(game)printViewer.open(game,gameDemo)});
+ $('previewSample').addEventListener('click',async()=>{const b=$('previewSample');b.disabled=true;try{const d=await demoData();printViewer.open(d,true)}catch(e){b.textContent=e.message}finally{b.disabled=false}});
+ for(const id of ['showBoxSample','showBoxGame'])$(id).addEventListener('click',()=>{$('boxDialog').showModal()});
+ $('closeBox').addEventListener('click',()=>$('boxDialog').close());
+ $('boxCreate').addEventListener('click',()=>$('boxDialog').close());
+ $('helpGame').addEventListener('click',showWelcome);
+ $('skipWelcome').addEventListener('click',closeWelcome);
+ $('welcomeJump').addEventListener('click',closeWelcome);
+ $('welcomePrev').addEventListener('click',()=>renderWelcome(welcomeStep-1));
+ $('welcomeNext').addEventListener('click',()=>welcomeStep===2?closeWelcome():renderWelcome(welcomeStep+1));
+ $('welcomeCreate').addEventListener('click',closeWelcome);
  $('refreshOrder').addEventListener('click',()=>checkOrder());
  $('recoverOrder').addEventListener('click',e=>{if(!canonicalHere){e.preventDefault();location.href=CANONICAL+'#pago'}});
  $('recoverForm').addEventListener('submit',recoverOrder);
  $('copyReceipt').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('receiptCode').textContent);$('copyReceipt').textContent='Código copiado'}catch{prompt('Copia tu código privado:', $('receiptCode').textContent)}});
- $('next').addEventListener('click',()=>{if(current===game.cards.length-1){current=0;faceDown=true;renderGame();return}current++;faceDown=true;renderGame()});
+ $('next').addEventListener('click',()=>{if(!game)return;current=(current+1)%game.cards.length;faceDown=true;renderGame()});
  $('flip').addEventListener('click',flipCard);$('gameCard').addEventListener('click',flipCard);$('gameCard').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flipCard()}});
  $('resetGame').addEventListener('click',()=>{current=0;faceDown=true;renderGame()});
- $('pdf').addEventListener('click',()=>{try{const f=$('paperFormat').value;downloadPDF(game,f);$('gameStatus').textContent='PDF generado. Imprime '+printSpec(game.cards.length,f).pages+' páginas a doble cara.'}catch(e){$('gameStatus').textContent=e.message}});
  $('share').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);$('gameStatus').textContent='Enlace copiado. Compártelo con quien quieras jugar.'}catch(e){prompt('Copia este enlace:',location.href)}});
 }
 async function api(path,body,signal){
@@ -113,10 +124,6 @@ function renderCart(){
  $('shippingFields').hidden=!physical||!printReady;
  for(const id of ['recipient','phone','region','commune','address']){$(id).required=physical&&printReady;$(id).disabled=!physical||!printReady}
  $('shippingNote').disabled=!physical||!printReady;$('continental').disabled=!physical||!printReady;$('continental').required=physical&&printReady;
-}
-function updatePrintInstructions(){
- if(!game)return;const spec=printSpec(game.cards.length,$('paperFormat').value);
- $('printInstructions').textContent='Imprime '+spec.pages+' páginas ('+spec.sheets+' hojas a doble cara) en '+spec.label+', al 100% y con giro por el borde largo. Usa cartulina compatible con tu impresora. Prueba las páginas 1 y 2, verifica el registro y corta por las marcas. En cada turno saca una carta, responde y tira del hilo si quieres. Puedes pasar cualquier carta.';
 }
 async function refreshAvailability(){
  paymentReady=false;printReady=false;renderCart();$('canonicalCheckout').hidden=canonicalHere;
@@ -186,31 +193,65 @@ async function recoverOrder(e){
  try{await api('/session',{});showOrder(await api('/recover',{product:PRODUCT,receipt:code}));input.value=''}
  catch(e){$('orderMessage').textContent=e.message}
 }
-function flipCard(){faceDown=!faceDown;renderGame()}
+function turnAt(index){return game?.names.length?game.names[index%game.names.length]:null}
+function closeWelcome(){if($('welcomeDialog').open)$('welcomeDialog').close()}
+function renderWelcome(step){
+ welcomeStep=Math.max(0,Math.min(2,step));
+ document.querySelectorAll('[data-welcome-step]').forEach(el=>el.hidden=Number(el.dataset.welcomeStep)!==welcomeStep);
+ $('welcomeCounter').textContent=(welcomeStep+1)+' de 3';
+ document.querySelectorAll('#welcomeProgress i').forEach((el,i)=>el.classList.toggle('active',i<=welcomeStep));
+ $('welcomePrev').hidden=welcomeStep===0;$('welcomeNext').textContent=['Cómo se juega →','¡Entendido! →','Iniciar juego →'][welcomeStep];
+ $('welcomeJump').hidden=welcomeStep===2;
+ $('welcomeDialog').setAttribute('aria-label',['Bienvenida a Rompehielo','Una carta, una conversación','Ahora es su turno'][welcomeStep]);
+ $('welcomeDialog').removeAttribute('aria-labelledby');
+}
+function showWelcome(){
+ if(!game)return;
+ $('welcomeKicker').textContent=gameDemo?'JUEGO DE PRUEBA':'SU ROMPEHIELO PERSONALIZADO';
+ $('welcomeTitle').textContent=gameDemo?'Edición Dan y Jacque':'Edición '+game.edition;
+ $('welcomeDescription').textContent=gameDemo?'Estás a punto de jugar con un mazo de prueba de 54 cartas pensado para Dan y Jacque. Descubre cómo se juega y, si te gusta, crea una edición con tu propia historia.':'Este es su juego de '+game.cards.length+' cartas únicas, creado con su historia y su diseño. Pueden jugar aquí y descargar su PDF para imprimirlo.';
+ back($('welcomeBack'),game);front($('welcomeFront'),game,game.cards[0],0);
+ const players=$('welcomePlayers');players.replaceChildren();
+ const names=game.names.length?game.names:['Tú'];
+ for(const [i,n] of names.slice(0,4).entries()){const item=text('span','welcome-player',n);item.prepend(text('b','',String(i+1)));players.append(item)}
+ if(names.length>4)players.append(text('span','welcome-player','+'+(names.length-4)));
+ const turn=turnAt(current),next=turnAt((current+1)%game.cards.length);
+ $('welcomeTurnText').textContent=turn?'Parte '+turn+(next&&next!==turn?'; después sigue '+next:'.'):'Voltea la primera carta para comenzar.';
+ $('welcomeLastText').textContent=gameDemo?'Es un ejemplo. Tu propia edición puede llevar sus nombres, personajes o fotos y preguntas inspiradas en ustedes.':'Se van alternando en el orden indicado por el botón de cada turno. Disfruten la conversación, sin prisa.';
+ $('welcomeCreate').hidden=!gameDemo;
+ renderWelcome(0);if(!$('welcomeDialog').open)$('welcomeDialog').showModal();
+}
+function flipCard(){if(!game)return;faceDown=!faceDown;renderGame()}
 function renderGame(){
- if(!game)return;$('gameEyebrow').textContent=gameDemo?'JUEGO GRATUITO · EDICIÓN DE EJEMPLO':'TU ROMPEHIELO';$('demoCTA').hidden=!gameDemo;const turn=game.names.length?' · Turno de '+game.names[current%game.names.length]:'';
- $('gameTitle').textContent='Edición '+game.edition;$('gameProgress').textContent='Carta '+(current+1)+' de '+game.cards.length+turn;
+ if(!game)return;
+ $('gameEyebrow').textContent=(gameDemo?'Juego de prueba: ':'')+'Edición '+game.edition;
+ $('demoCTA').textContent=gameDemo?'Crea el tuyo aquí ↗':'Crea otra edición ↗';
+ const turn=turnAt(current),nextTurn=turnAt((current+1)%game.cards.length),progress='Carta '+(current+1)+' de '+game.cards.length;
+ $('gameTitle').textContent=turn?'Turno de '+turn+' · '+progress:progress;$('gameProgress').textContent=progress+(turn?' · Turno de '+turn:'');
  if(faceDown)back($('gameCard'),game);else front($('gameCard'),game,game.cards[current],current);
- $('flip').textContent=faceDown?'Descubrir carta':'Voltear';$('next').textContent=current===game.cards.length-1?'Volver a empezar':'Siguiente →';
+ $('flip').textContent='VOLTEAR CARTA';$('flip').setAttribute('aria-pressed',String(!faceDown));
+ $('next').textContent=nextTurn?'Turno de '+nextTurn+' →':current===game.cards.length-1?'Volver a empezar →':'Siguiente carta →';
+ $('next').setAttribute('aria-label',(current===game.cards.length-1?'Reiniciar mazo. ':'')+$('next').textContent);
 }
 async function loadDemo(version){
  clearTimeout(pollTimer);switchView('orderView');$('orderHeading').textContent='Preparando Dan y Jacque…';$('orderMessage').textContent='';$('orderDetails').hidden=true;$('refreshOrder').hidden=true;$('orderAction').hidden=true;$('receiptBox').hidden=true;$('recoverForm').hidden=true;
- try{const r=await fetch('data/demo.json');if(!r.ok)throw Error('No pudimos abrir la edición de ejemplo.');const d=validateDeck(await r.json());if(version!==routeVersion)return;game=d;gameDemo=true;current=0;faceDown=true;$('gameStatus').textContent='';switchView('gameView');renderGame();updatePrintInstructions()}catch(e){if(version!==routeVersion)return;$('orderHeading').textContent='No pudimos abrir la muestra';$('orderMessage').textContent=e.message}
+ try{const d=await demoData();if(version!==routeVersion)return;game=d;gameDemo=true;current=0;faceDown=true;$('gameStatus').textContent='';switchView('gameView');renderGame();showWelcome()}catch(e){if(version!==routeVersion)return;$('orderHeading').textContent='No pudimos abrir la muestra';$('orderMessage').textContent=e.message}
 }
 async function loadGame(id,version){
  clearTimeout(pollTimer);switchView('orderView');$('orderHeading').textContent='Abriendo tu edición…';$('orderMessage').textContent='';$('orderDetails').hidden=true;$('refreshOrder').hidden=true;$('orderAction').hidden=true;$('receiptBox').hidden=true;$('recoverForm').hidden=true;
  try{
   if(!tokenValid(id))throw Error('El enlace del mazo no es válido.');
   const res=await api('/gift',{giftId:id});if(res.product!==PRODUCT)throw Error('El enlace no corresponde a Rompehielo.');
-  if(version!==routeVersion)return;game=validateDeck(res.gift);gameDemo=false;current=0;faceDown=true;$('gameStatus').textContent='';switchView('gameView');renderGame();updatePrintInstructions();
+  if(version!==routeVersion)return;game=validateDeck(res.gift);gameDemo=false;current=0;faceDown=true;$('gameStatus').textContent='';switchView('gameView');renderGame();showWelcome();
  }catch(e){if(version!==routeVersion)return;$('orderHeading').textContent='No pudimos abrir el mazo';$('orderMessage').textContent=e.message}
 }
 document.querySelectorAll('[data-brand-icon]').forEach(el=>el.innerHTML=iconSVG('ice'));
 back(document.querySelector('[data-hero-back]'),heroDeck);front(document.querySelector('[data-hero-front]'),heroDeck,demoCard);
-fetch('data/demo.json').then(r=>r.ok?r.json():null).then(d=>{if(!d)return;const demo=validateDeck(d);back(document.querySelector('[data-hero-back]'),demo);front(document.querySelector('[data-hero-front]'),demo,demo.cards[0],0)}).catch(()=>{});
+demoData().then(d=>{if(!d)return;const demo=d;back(document.querySelector('[data-hero-back]'),demo);front(document.querySelector('[data-hero-front]'),demo,demo.cards[0],0)}).catch(()=>{});
 setup();
 function route(){
  const hash=location.hash,version=++routeVersion;
+ closeWelcome();printViewer?.close();if($('boxDialog').open)$('boxDialog').close();
  if(hash.startsWith('#regalo=')){if(!canonicalHere){location.replace(CANONICAL+hash);return}loadGame(hash.slice(8),version);}
  else if(hash==='#demo'){loadDemo(version)}
  else if(hash==='#pago'){if(!canonicalHere){location.replace(CANONICAL+hash);return}switchView('orderView');checkOrder()}
